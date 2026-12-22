@@ -316,6 +316,20 @@ function DevTool.GetParentTable(info)
     return parent
 end
 
+function DevTool.GetFormattedCaps(value)
+    if not hasallsecretcaps then return ""; end
+
+    local caps, hasAny = {}, false;
+    for label, cap in pairs(Enum.SecretCapability) do
+       if hasallsecretcaps(value, cap) then
+           table.insert(caps, label);
+           hasAny = true;
+       end
+    end
+
+    return hasAny and (" %s"):format(table.concat(caps, "&")) or ""
+end
+
 function DevTool.isSecret(value)
     if (issecrettable and issecrettable(value)) or (issecretvalue and issecretvalue(value)) then
         return true
@@ -323,9 +337,13 @@ function DevTool.isSecret(value)
     return false
 end
 
-function DevTool.secretToString(value, withoutPrefix)
+function DevTool.secretToString(value)
     if DevTool.isSecret(value) then
-        return string.format(withoutPrefix and "%s" or "<SECRET> %s", value)
+        local formattedCaps = DevTool.GetFormattedCaps(value)
+        if type(value) == "boolean" then
+            return string.format("<SECRET%s BOOLEAN>", formattedCaps)
+        end
+        return string.format("<SECRET%s> %s", formattedCaps, value)
     end
     return tostring(value)
 end
